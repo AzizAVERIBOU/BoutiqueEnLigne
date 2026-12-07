@@ -21,10 +21,10 @@ jobs:
 
     steps:
       - name: Récupérer le code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Installer .NET 8
-        uses: actions/setup-dotnet@v4
+        uses: actions/setup-dotnet@v6
         with:
           dotnet-version: 8.0.x
           cache: true
@@ -41,7 +41,7 @@ jobs:
 
       - name: Conserver les résultats de tests
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: resultats-tests
           path: "**/resultats.trx"
@@ -52,7 +52,7 @@ jobs:
         run: dotnet publish BoutiqueEnLigne.csproj --configuration Release --no-build --output ./artifacts/publish
 
       - name: Conserver l'application publiée
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: boutique-en-ligne
           path: artifacts/publish
