@@ -1,6 +1,9 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication.Cookies;
 using BoutiqueEnLigne.Models;
+using BoutiqueEnLigne.Models.User;
 using BoutiqueEnLigne.Data;
 using Microsoft.EntityFrameworkCore;
 using System.Security.Claims;
@@ -15,6 +18,66 @@ namespace BoutiqueEnLigne.Controllers
         public VendeurController(BoutiqueEnLigneContext context)
         {
             _context = context;
+        }
+
+        [AllowAnonymous]
+        [HttpGet("/vendeur")]
+        public IActionResult Connexion()
+        {
+            if (User.IsInRole(nameof(RoleUtilisateur.Vendeur)))
+            {
+                return Redirect("/Vendeur/Index");
+            }
+
+            return View();
+        }
+
+        [AllowAnonymous]
+        [HttpPost("/vendeur")]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Connexion(string email, string motDePasse)
+        {
+            if (string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(motDePasse))
+            {
+                ViewBag.Error = "Veuillez remplir tous les champs";
+                return View();
+            }
+
+            var utilisateur = await _context.Users.FirstOrDefaultAsync(u => u.Email == email);
+            if (utilisateur == null || !MotDePasseValide(utilisateur, motDePasse, out var enClair))
+            {
+                ViewBag.Error = "Email ou mot de passe incorrect";
+                return View();
+            }
+
+            if (enClair)
+            {
+                utilisateur.MotDePasse = BCrypt.Net.BCrypt.HashPassword(motDePasse);
+                await _context.SaveChangesAsync();
+            }
+
+            if (utilisateur.Role != RoleUtilisateur.Vendeur)
+            {
+                ViewBag.Error = "Cette entrée est réservée aux vendeurs.";
+                return View();
+            }
+
+            var claims = new List<Claim>
+            {
+                new Claim(ClaimTypes.Name, utilisateur.Email),
+                new Claim(ClaimTypes.Role, utilisateur.Role.ToString()),
+                new Claim(ClaimTypes.NameIdentifier, utilisateur.Id.ToString())
+            };
+            await HttpContext.SignInAsync(
+                CookieAuthenticationDefaults.AuthenticationScheme,
+                new ClaimsPrincipal(new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme)),
+                new AuthenticationProperties
+                {
+                    IsPersistent = true,
+                    ExpiresUtc = DateTimeOffset.UtcNow.AddDays(7)
+                });
+
+            return Redirect("/Vendeur/Index");
         }
 
         public async Task<IActionResult> Index()
@@ -159,6 +222,20 @@ namespace BoutiqueEnLigne.Controllers
                 .ToListAsync();
 
             return View(ventes);
+        }
+
+        private static bool MotDePasseValide(User compte, string motDePasse, out bool enClair)
+        {
+            enClair = false;
+            try
+            {
+                return BCrypt.Net.BCrypt.Verify(motDePasse, compte.MotDePasse);
+            }
+            catch (Exception)
+            {
+                enClair = compte.MotDePasse == motDePasse;
+                return enClair;
+            }
         }
 
         private bool ProduitExists(int id)

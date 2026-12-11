@@ -34,6 +34,18 @@ public class ParcoursPublicTests : IClassFixture<WebApplicationFactory<Program>>
     }
 
     [Fact]
+    public async Task Vendeur_OuvreLaConnexionVendeur()
+    {
+        var client = _factory.CreateClient();
+
+        var response = await client.GetAsync("/vendeur");
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var html = await response.Content.ReadAsStringAsync();
+        Assert.Contains("Connexion Vendeur", html);
+    }
+
+    [Fact]
     public async Task InfosPersonnelles_ExigeLaConnexion()
     {
         var client = _factory.CreateClient(new WebApplicationFactoryClientOptions

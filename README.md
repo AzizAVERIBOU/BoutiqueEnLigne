@@ -27,9 +27,11 @@ Les mots de passe enregistrés par l'application sont hachés avec BCrypt.
 
 ### Vendeur
 
-Après connexion avec le rôle Vendeur :
+La vitrine s'ouvre sur `/`. L'entrée du vendeur est `/vendeur`, la page de connexion réservée à ce rôle.
 
-- `/Vendeur` liste les articles de ce vendeur ;
+Après connexion :
+
+- `/Vendeur/Index` liste les articles de ce vendeur ;
 - `/Vendeur/AjouterProduit` enregistre un article : nom, description, prix, stock, catégorie et URL d'image.
 
 Ces articles sont écrits dans la table `ProduitsVendeurs`. L'identifiant du vendeur est celui du compte connecté, dans `Users`. La vitrine affiche les articles actifs de cette table.
@@ -48,7 +50,7 @@ Le panier ouvre une session Stripe Checkout. Les clés ne sont pas dans le dép�
 | Paiement | Stripe.net |
 | Interface | Razor, Bootstrap 5.3, Bootstrap Icons, jQuery |
 | Catalogue | Table `ProduitsVendeurs` |
-| Tests | xUnit, deux tests de fumée |
+| Tests | xUnit, trois tests de fumée |
 | Intégration continue | GitHub Actions sur `main` et `develop` |
 
 ## Démarrage
@@ -65,7 +67,7 @@ dotnet run --launch-profile http
 
 L'application écoute sur http://localhost:5118.
 
-Pour essayer l'espace vendeur : s'inscrire avec le rôle Vendeur, se connecter, puis ouvrir **Ajouter un produit**.
+Pour essayer l'espace vendeur : ouvrir http://localhost:5118/vendeur et se connecter avec un compte au rôle Vendeur.
 
 La commande `dotnet ef` demande l'outil Entity Framework installé sur la machine (`dotnet tool install --global dotnet-ef`).
 
