@@ -1,10 +1,10 @@
 name: CI
 
 on:
-  push:
-    branches: [main, develop]
   pull_request:
-    branches: [main, develop]
+    branches: [develop, main]
+  push:
+    branches: [develop, main]
 
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
@@ -14,8 +14,58 @@ permissions:
   contents: read
 
 jobs:
-  verifier:
-    name: Compilation, tests et publication
+  origine:
+    name: Pull request — develop, ou develop vers main
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Afficher le schéma
+        run: |
+          cat >> "$GITHUB_STEP_SUMMARY" << 'EOF'
+          ## Schéma
+
+          ```text
+          branche de travail
+                  |
+                  | pull request
+                  v
+               develop
+                  |
+                  | pull request, seulement depuis develop
+                  v
+                main
+          ```
+
+          La vérification est stricte. Les contrôles doivent être verts, et la branche cible doit être à jour avant la fusion.
+          EOF
+
+      - name: Contrôler la source
+        env:
+          EVENEMENT: ${{ github.event_name }}
+          CIBLE: ${{ github.base_ref }}
+          SOURCE: ${{ github.head_ref }}
+        run: |
+          if [ "$EVENEMENT" != "pull_request" ]; then
+            echo "Fusion déjà acceptée. Les contrôles de la pull request ont eu lieu avant."
+            exit 0
+          fi
+
+          if [ "$CIBLE" = "main" ] && [ "$SOURCE" != "develop" ]; then
+            echo "main n'accepte une pull request que depuis develop. Source reçue : $SOURCE."
+            exit 1
+          fi
+
+          if [ "$CIBLE" = "develop" ] && [ "$SOURCE" = "main" ]; then
+            echo "develop n'accepte pas une pull request depuis main."
+            exit 1
+          fi
+
+          echo "Source acceptée : $SOURCE vers $CIBLE."
+
+  verification:
+    name: Vérification stricte
+    needs: origine
     runs-on: ubuntu-latest
     timeout-minutes: 20
 
