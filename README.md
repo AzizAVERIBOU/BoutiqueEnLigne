@@ -102,7 +102,7 @@ BoutiqueEnLigne/
 └── .github/workflows/    pipeline
 ```
 
-Les branches de travail partent de `develop`. `main` reste la ligne stable.
+Les branches de travail entrent dans `develop` par une pull request. `main` ne reçoit que `develop`, également par une pull request. La vérification est stricte : les contrôles doivent être verts et la branche cible à jour.
 
 ## Licence
 
