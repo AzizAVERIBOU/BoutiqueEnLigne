@@ -3,7 +3,6 @@ using BoutiqueEnLigne.Models;
 using BoutiqueEnLigne.Models.User;
 using BoutiqueEnLigne.Data;
 using Microsoft.EntityFrameworkCore;
-using BoutiqueEnLigne.Services;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using System.Security.Claims;
@@ -17,13 +16,11 @@ namespace BoutiqueEnLigne.Controllers
     public class GestionDuCompteController : Controller
     {
         private readonly BoutiqueEnLigneContext _context;
-        private readonly UserApiService _userApiService;
         private readonly ILogger<GestionDuCompteController> _logger;
 
-        public GestionDuCompteController(BoutiqueEnLigneContext context, UserApiService userApiService, ILogger<GestionDuCompteController> logger)
+        public GestionDuCompteController(BoutiqueEnLigneContext context, ILogger<GestionDuCompteController> logger)
         {
             _context = context;
-            _userApiService = userApiService;
             _logger = logger;
         }
 
@@ -110,105 +107,7 @@ namespace BoutiqueEnLigne.Controllers
                     }
                 }
 
-                Console.WriteLine("Utilisateur non trouvé localement, tentative avec l'API");
-                // 2. Si l'utilisateur n'est pas dans la base locale, essayer l'API
-                var apiUser = await _userApiService.AuthenticateUser(email, motDePasse);
-                
-                if (apiUser != null)
-                {
-                    Console.WriteLine("Utilisateur trouvé dans l'API");
-                    Console.WriteLine("Création du nouvel utilisateur dans la base locale...");
-                    
-                    // Vérifier si l'utilisateur n'existe pas déjà dans la base locale
-                    var existingUser = await _context.Users.FirstOrDefaultAsync(u => u.Email == apiUser.Email);
-                    if (existingUser != null)
-                    {
-                        Console.WriteLine("L'utilisateur existe déjà dans la base locale");
-                        // Créer les claims pour l'authentification
-                        var claims = new List<Claim>
-                        {
-                            new Claim(ClaimTypes.Name, existingUser.Email),
-                            new Claim(ClaimTypes.Role, existingUser.Role.ToString()),
-                            new Claim(ClaimTypes.NameIdentifier, existingUser.Id.ToString())
-                        };
-
-                        var claimsIdentity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
-                        var authProperties = new AuthenticationProperties
-                        {
-                            IsPersistent = true,
-                            ExpiresUtc = DateTimeOffset.UtcNow.AddDays(7)
-                        };
-
-                        await HttpContext.SignInAsync(
-                            CookieAuthenticationDefaults.AuthenticationScheme,
-                            new ClaimsPrincipal(claimsIdentity),
-                            authProperties);
-
-                        Console.WriteLine("Connexion réussie pour l'utilisateur existant");
-                        return RedirectToAction("Infospersonnelles");
-                    }
-
-                    // Créer le nouvel utilisateur
-                    var newUser = new User
-                    {
-                        Email = apiUser.Email,
-                        MotDePasse = BCrypt.Net.BCrypt.HashPassword(motDePasse),
-                        Nom = apiUser.Nom,
-                        Prenom = apiUser.Prenom,
-                        DateInscription = DateTime.Now,
-                        DerniereConnexion = DateTime.Now,
-                        EstActif = true,
-                        InscritNewsletter = false,
-                        NotificationsEmail = false,
-                        Image = apiUser.Image ?? "default-avatar.png",
-                        Role = RoleUtilisateur.Client,
-                        Username = apiUser.Username ?? apiUser.Email.Split('@')[0],
-                        Genre = "other",
-                        Telephone = "+33600000000",
-                        DateNaissance = null
-                    };
-
-                    Console.WriteLine("Données de l'utilisateur à créer:");
-                    Console.WriteLine($"- Email: {newUser.Email}");
-                    Console.WriteLine($"- Nom: {newUser.Nom}");
-                    Console.WriteLine($"- Prénom: {newUser.Prenom}");
-                    Console.WriteLine($"- Username: {newUser.Username}");
-                    Console.WriteLine($"- Genre: {newUser.Genre}");
-                    Console.WriteLine($"- Téléphone: {newUser.Telephone}");
-                    Console.WriteLine($"- Date de naissance: {newUser.DateNaissance}");
-                    Console.WriteLine($"- Image: {newUser.Image}");
-                    Console.WriteLine($"- Role: {newUser.Role}");
-
-                    Console.WriteLine("Ajout de l'utilisateur au contexte...");
-                    _context.Users.Add(newUser);
-                    Console.WriteLine("Sauvegarde des changements...");
-                    await _context.SaveChangesAsync();
-
-                    // Créer les claims pour l'authentification
-                    var newClaims = new List<Claim>
-                    {
-                        new Claim(ClaimTypes.Name, newUser.Email),
-                        new Claim(ClaimTypes.Role, newUser.Role.ToString()),
-                        new Claim(ClaimTypes.NameIdentifier, newUser.Id.ToString())
-                    };
-
-                    var newClaimsIdentity = new ClaimsIdentity(newClaims, CookieAuthenticationDefaults.AuthenticationScheme);
-                    var newAuthProperties = new AuthenticationProperties
-                    {
-                        IsPersistent = true,
-                        ExpiresUtc = DateTimeOffset.UtcNow.AddDays(7)
-                    };
-
-                    await HttpContext.SignInAsync(
-                        CookieAuthenticationDefaults.AuthenticationScheme,
-                        new ClaimsPrincipal(newClaimsIdentity),
-                        newAuthProperties);
-
-                    Console.WriteLine("Connexion réussie pour le nouvel utilisateur");
-                    return RedirectToAction("Infospersonnelles");
-                }
-
-                Console.WriteLine("Échec de la connexion - utilisateur non trouvé");
+                Console.WriteLine("Utilisateur non trouvé localement");
                 ModelState.AddModelError("", "Email ou mot de passe incorrect");
                 return View();
             }

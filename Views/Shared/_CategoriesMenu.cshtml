@@ -1,18 +1,8 @@
 @using BoutiqueEnLigne.Services
-@using BoutiqueEnLigne.Models
-@inject ProductApiService _productApiService
+@inject CatalogueService catalogue
 
 @{
-    var products = await _productApiService.GetProductsAsync(0, int.MaxValue);
-    var categories = products
-        .GroupBy(p => p.Categorie)
-        .Select(g => new CategoryViewModel
-        {
-            Nom = g.Key,
-            NombreProduits = g.Count()
-        })
-        .OrderBy(c => c.Nom)
-        .ToList();
+    var categories = await catalogue.CategoriesAsync();
 }
 
 <li class="nav-item dropdown">

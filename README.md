@@ -15,7 +15,7 @@ Dépôt : [github.com/AzizAVERIBOU/BoutiqueEnLigne](https://github.com/AzizAVERI
 - Les catégories et la recherche filtrent le catalogue.
 - Le panier et les favoris sont gardés dans la session.
 
-Ces écrans lisent le catalogue public de [DummyJSON](https://dummyjson.com).
+Ces écrans lisent les articles actifs enregistrés par les vendeurs.
 
 ### Compte
 
@@ -32,7 +32,7 @@ Après connexion avec le rôle Vendeur :
 - `/Vendeur` liste les articles de ce vendeur ;
 - `/Vendeur/AjouterProduit` enregistre un article : nom, description, prix, stock, catégorie et URL d'image.
 
-Ces articles sont écrits dans la table `ProduitsVendeurs`. L'identifiant du vendeur est celui du compte connecté, dans `Users`. La vitrine ne lit pas encore cette table : les deux catalogues sont séparés.
+Ces articles sont écrits dans la table `ProduitsVendeurs`. L'identifiant du vendeur est celui du compte connecté, dans `Users`. La vitrine affiche les articles actifs de cette table.
 
 ### Paiement
 
@@ -47,7 +47,7 @@ Le panier ouvre une session Stripe Checkout. Les clés ne sont pas dans le dép�
 | Mots de passe | BCrypt.Net-Next |
 | Paiement | Stripe.net |
 | Interface | Razor, Bootstrap 5.3, Bootstrap Icons, jQuery |
-| Catalogue visiteur | API DummyJSON |
+| Catalogue | Table `ProduitsVendeurs` |
 | Tests | xUnit, deux tests de fumée |
 | Intégration continue | GitHub Actions sur `main` et `develop` |
 
@@ -95,7 +95,7 @@ BoutiqueEnLigne/
 ├── Controllers/          Accueil, compte, paiement, recherche, vendeur
 ├── Models/               utilisateurs, ProduitVendeur, commandes
 ├── Views/                pages Razor
-├── Services/             appels à DummyJSON
+├── Services/             lecture du catalogue local
 ├── Data/                 contexte Entity Framework
 ├── Migrations/           schéma SQL Server
 ├── tests/                tests de fumée

@@ -51,10 +51,6 @@
             
             <div class="mb-4">
                 <span class="h3 text-primary">@Model.Prix.ToString("C")</span>
-                @if (Model.PourcentageReduction > 0)
-                {
-                    <span class="badge bg-danger ms-2">-@Model.PourcentageReduction%</span>
-                }
             </div>
 
             <div class="mb-4">
@@ -65,9 +61,7 @@
             <div class="mb-4">
                 <h5>Caractéristiques</h5>
                 <ul class="list-unstyled">
-                    <li><strong>Marque :</strong> @Model.Marque</li>
                     <li><strong>Catégorie :</strong> @Model.Categorie</li>
-                    <li><strong>Note :</strong> @Model.Note/5</li>
                     <li><strong>Stock :</strong> @Model.Quantite</li>
                     <li><strong>Disponibilité :</strong> @Model.Disponibilite</li>
                 </ul>

@@ -10,14 +10,14 @@ namespace BoutiqueEnLigne.Controllers
 {
     public class AccueilController : Controller
     {
-        private readonly ProductApiService _productApiService;
+        private readonly CatalogueService _catalogue;
         private readonly ILogger<AccueilController> _logger;
 
         public AccueilController(
-            ProductApiService productApiService,
+            CatalogueService catalogue,
             ILogger<AccueilController> logger)
         {
-            _productApiService = productApiService;
+            _catalogue = catalogue;
             _logger = logger;
         }
 
@@ -26,10 +26,7 @@ namespace BoutiqueEnLigne.Controllers
             try
             {
                 const int productsPerPage = 24;
-                var skip = (page - 1) * productsPerPage;
-
-                var products = await _productApiService.GetProductsAsync(skip, productsPerPage);
-                var totalProducts = await _productApiService.GetTotalProductsCountAsync();
+                var (products, totalProducts) = await _catalogue.PageAsync(page, productsPerPage);
                 var totalPages = (int)Math.Ceiling(totalProducts / (double)productsPerPage);
 
                 var viewModel = new AccueilViewModel
@@ -56,7 +53,7 @@ namespace BoutiqueEnLigne.Controllers
 
             try
             {
-                var produit = await _productApiService.GetProductByIdAsync(id);
+                var produit = await _catalogue.FicheAsync(id);
 
                 if (produit == null)
                 {
@@ -134,22 +131,7 @@ namespace BoutiqueEnLigne.Controllers
             {
                 _logger.LogInformation("=== Début de l'action Categories ===");
                 
-                // Récupérer tous les produits
-                _logger.LogInformation("Récupération de tous les produits depuis l'API...");
-                var products = await _productApiService.GetProductsAsync(0, int.MaxValue);
-                _logger.LogInformation("Nombre total de produits récupérés: {Count}", products.Count);
-                
-                // Grouper par catégorie et compter le nombre de produits
-                _logger.LogInformation("Groupement des produits par catégorie...");
-                var categories = products
-                    .GroupBy(p => p.Categorie)
-                    .Select(g => new CategoryViewModel
-                    {
-                        Nom = g.Key,
-                        NombreProduits = g.Count()
-                    })
-                    .OrderBy(c => c.Nom)
-                    .ToList();
+                var categories = await _catalogue.CategoriesAsync();
 
                 _logger.LogInformation("Nombre de catégories trouvées: {Count}", categories.Count);
                 foreach (var category in categories)
@@ -181,27 +163,11 @@ namespace BoutiqueEnLigne.Controllers
                 _logger.LogInformation("Catégorie sélectionnée: {Categorie}, Page: {Page}", categorie, page);
 
                 const int productsPerPage = 24;
-                var skip = (page - 1) * productsPerPage;
+                var (products, total) = await _catalogue.PageAsync(page, productsPerPage, categorie);
+                var totalPages = (int)Math.Ceiling(total / (double)productsPerPage);
 
-                // Récupérer tous les produits
-                _logger.LogInformation("Récupération des produits depuis l'API...");
-                var allProducts = await _productApiService.GetProductsAsync(0, int.MaxValue);
-                
-                // Filtrer par catégorie
-                var filteredProducts = allProducts
-                    .Where(p => p.Categorie.Equals(categorie, StringComparison.OrdinalIgnoreCase))
-                    .ToList();
-
-                _logger.LogInformation("Nombre total de produits dans la catégorie {Categorie}: {Count}", 
-                    categorie, filteredProducts.Count);
-
-                // Pagination
-                var products = filteredProducts
-                    .Skip(skip)
-                    .Take(productsPerPage)
-                    .ToList();
-
-                var totalPages = (int)Math.Ceiling(filteredProducts.Count / (double)productsPerPage);
+                _logger.LogInformation("Nombre total de produits dans la catégorie {Categorie}: {Count}",
+                    categorie, total);
 
                 var viewModel = new AccueilViewModel
                 {
@@ -209,7 +175,7 @@ namespace BoutiqueEnLigne.Controllers
                     CurrentPage = page,
                     TotalPages = totalPages,
                     ProductsPerPage = productsPerPage,
-                    TotalProducts = filteredProducts.Count,
+                    TotalProducts = total,
                     CategorieActuelle = categorie
                 };
 

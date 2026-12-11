@@ -41,17 +41,13 @@
                     <div class="card-body">
                         <h5 class="card-title">@product.Nom</h5>
                         <p class="card-text">
-                            <small class="text-muted">Marque: @product.Marque</small>
+                            <small class="text-muted">@product.Categorie</small>
                         </p>
                         <p class="card-text">
                             <strong>Prix: @product.Prix.ToString("C")</strong>
-                            @if (product.PourcentageReduction > 0)
-                            {
-                                <span class="badge bg-danger">-@product.PourcentageReduction%</span>
-                            }
                         </p>
                         <p class="card-text">
-                            <small class="text-muted">Note: @product.Note/5</small>
+                            <small class="text-muted">Stock: @product.Quantite</small>
                         </p>
                         <div class="mt-3">
                             <div class="d-flex gap-2">

@@ -7,12 +7,12 @@ namespace BoutiqueEnLigne.Controllers
 {
     public class ProduitController : Controller
     {
-        private readonly ProductApiService _productApiService;
+        private readonly CatalogueService _catalogue;
         private readonly ILogger<ProduitController> _logger;
 
-        public ProduitController(ProductApiService productApiService, ILogger<ProduitController> logger)
+        public ProduitController(CatalogueService catalogue, ILogger<ProduitController> logger)
         {
-            _productApiService = productApiService;
+            _catalogue = catalogue;
             _logger = logger;
         }
 
@@ -30,36 +30,18 @@ namespace BoutiqueEnLigne.Controllers
                 }
 
                 const int productsPerPage = 24;
-                var skip = (page - 1) * productsPerPage;
+                var (products, total) = await _catalogue.PageAsync(page, productsPerPage, recherche: recherche);
+                var totalPages = (int)Math.Ceiling(total / (double)productsPerPage);
 
-                // Récupérer tous les produits
-                var products = await _productApiService.GetProductsAsync(0, int.MaxValue);
-                
-                // Filtrer les produits selon le terme de recherche
-                var filteredProducts = products
-                    .Where(p => p.Nom.Contains(recherche, StringComparison.OrdinalIgnoreCase) ||
-                               p.Description.Contains(recherche, StringComparison.OrdinalIgnoreCase) ||
-                               p.Categorie.Contains(recherche, StringComparison.OrdinalIgnoreCase) ||
-                               p.Marque.Contains(recherche, StringComparison.OrdinalIgnoreCase))
-                    .ToList();
-
-                _logger.LogInformation("Nombre total de résultats trouvés: {Count}", filteredProducts.Count);
-
-                // Pagination
-                var paginatedProducts = filteredProducts
-                    .Skip(skip)
-                    .Take(productsPerPage)
-                    .ToList();
-
-                var totalPages = (int)Math.Ceiling(filteredProducts.Count / (double)productsPerPage);
+                _logger.LogInformation("Nombre total de résultats trouvés: {Count}", total);
 
                 var viewModel = new AccueilViewModel
                 {
-                    Products = paginatedProducts,
+                    Products = products,
                     CurrentPage = page,
                     TotalPages = totalPages,
                     ProductsPerPage = productsPerPage,
-                    TotalProducts = filteredProducts.Count,
+                    TotalProducts = total,
                     TermeRecherche = recherche
                 };
 

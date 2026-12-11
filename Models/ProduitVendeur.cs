@@ -5,7 +5,7 @@ using Utilisateur = BoutiqueEnLigne.Models.User.User;
 namespace BoutiqueEnLigne.Models
 {
     /// <summary>
-    /// Produit unique du catalogue. Le vendeur écrit ici ; la vitrine lira cette table à l'étape suivante.
+    /// Produit unique du catalogue. Le vendeur écrit ici et la vitrine lit les articles actifs.
     /// </summary>
     public class ProduitVendeur
     {

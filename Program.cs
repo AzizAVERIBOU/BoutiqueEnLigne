@@ -35,9 +35,7 @@ if (!string.IsNullOrWhiteSpace(stripeSecretKey))
 builder.Services.AddHttpClient();
 
 // Enregistrement des services
-builder.Services.AddScoped<ProductApiService>();
-builder.Services.AddScoped<AuthApiService>();
-builder.Services.AddScoped<UserApiService>();
+builder.Services.AddScoped<CatalogueService>();
 
 // Ajouter la configuration de la session
 builder.Services.AddSession(options =>
