@@ -57,9 +57,9 @@
       },
       "Microsoft.EntityFrameworkCore.Tools": {
         "type": "Direct",
-        "requested": "[10.0.15, )",
-        "resolved": "10.0.15",
-        "contentHash": "Bt4XAuvcawtLn61wzS2wOC5iVO4PnY37A7LgrmogYNW/iwl8bnb7CD9hi89OIU1n9d+wiPzCW3WubbDU4KwXog==",
+        "requested": "[10.0.16, )",
+        "resolved": "10.0.16",
+        "contentHash": "07k4raj5Q42xww9KnA0z+fIDbDGRTM6K4KbkXDblLLpsDvSr4+wB0L0RteRRhRXIdc3fOILf4eVr+PKGLqmmDw==",
         "dependencies": {
           "Microsoft.EntityFrameworkCore.Design": "8.0.26"
         }
